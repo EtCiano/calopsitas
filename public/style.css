@@ -1,3 +1,9 @@
+:root {
+  --espacamento-padrao: 8px;
+  --cor-button: #444444;
+  --cor-button-hover: #4444aa;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -12,8 +18,144 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  position: relative;
+}
+
+#pixi-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 canvas {
   display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Overlay da UI - fica sobre o canvas */
+#ui-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* não bloqueia cliques no canvas por padrão */
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+/* Painéis individuais da UI podem ter pointer-events: auto */
+.ui-panel {
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+/* Exemplo de posicionamento - ajuste conforme necessário */
+#ui-headerbar {
+  position: absolute;
+  top: var(--espacamento-padrao);
+  left: var(--espacamento-padrao);
+  display: flex;
+  gap: 8px;
+}
+
+#ui-toolbar {
+  display: flex;
+  position: absolute;
+  left: var(--espacamento-padrao);
+  right: var(--espacamento-padrao);
+  bottom: var(--espacamento-padrao);
+  gap: var(--espacamento-padrao);
+}
+
+.ui-toolbar-sub {
+  left: var(--espacamento-padrao);
+  bottom: var(--espacamento-padrao);
+  height: 80px;
+  display: flex;
+  gap: 24px;
+  flex: 1;
+}
+
+/* #ui-toolbar-esq {
+  flex: 0.65;
+}
+
+#ui-toolbar-dir {
+  flex: 0.35;
+} */
+
+.toolbar-button {
+  transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 25px;
+  font-family: "Asimovian", sans-serif;
+  background-color: var(--cor-button);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.toolbar-button:hover {
+  background-color: var(--cor-button-hover);
+}
+
+.toolbar-button.ativo {
+  background-color: var(--cor-button-hover);
+  border: 2px solid #ffffff;
+}
+
+/* Ajusta o tamanho do ícone para combinar com o texto */
+.toolbar-button .material-symbols-outlined {
+  font-size: 40px;
+}
+
+/* Menu de contexto customizado */
+.context-menu {
+  position: absolute;
+  display: none;
+  min-width: 180px;
+  background: rgba(20, 20, 20, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  pointer-events: auto;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.context-menu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.context-menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.context-menu-separator {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 6px 0;
 }

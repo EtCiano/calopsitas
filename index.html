@@ -6,11 +6,91 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/style.css" />
     <title>Calopsitas</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Asimovian&display=swap" rel="stylesheet">
   </head>
   <body>
     <div id="app">
-      <div id="pixi-container"></div>
+      <div id="pixi-container">
+        <div id="ui-overlay">
+
+          <div id="ui-headerbar" class="ui-panel">
+          </div>
+
+          <div id="ui-toolbar">
+            <div id="ui-toolbar-esq" class="ui-panel ui-toolbar-sub">
+              
+              <button id="selecao-button" class="toolbar-button">
+                <span class="material-symbols-outlined">
+                  arrow_selector_tool
+                </span>
+                <span>Seleção</span>
+              </button>
+              
+              <button id="parede-button" class="toolbar-button">
+                <span class="material-symbols-outlined">
+                  fort
+                </span>
+                <span>Parede</span>
+              </button>
+
+              <button id="sombra-button" class="toolbar-button">
+                <span class="material-symbols-outlined">
+                  visibility_off
+                </span>
+                <span>Sombra</span>
+              </button>
+
+              <button id="token-button" class="toolbar-button">
+                <span class="material-symbols-outlined">
+                  mood
+                </span>
+                <span>Token</span>
+              </button>
+            </div>
+            
+            <div id="ui-toolbar-dir" class="ui-toolbar-sub ui-panel">
+              
+            </div>
+          </div>
+
+          <!-- Menu de contexto customizado -->
+          <div id="context-menu" class="context-menu">
+            <div class="context-menu-item" data-action="spawn-token">
+              <span>Spawn Token</span>
+            </div>
+            <div class="context-menu-item" data-action="spawn-parede">
+              <span>Spawn Parede</span>
+            </div>
+            <div class="context-menu-item" data-action="spawn-sombra">
+              <span>Spawn Sombra</span>
+            </div>
+            <div class="context-menu-separator"></div>
+            <div class="context-menu-item" data-action="nova-parede" style="display: none;">
+              <span>Acabar Parede</span>
+            </div>
+            <div class="context-menu-item" data-action="nova-sombra" style="display: none;">
+              <span>Acabar Sombra</span>
+            </div>
+            <div class="context-menu-item" data-action="fechar-path" style="display: none;">
+              <span>Fechar Polígono</span>
+            </div>
+            <div class="context-menu-separator" style="display: none;"></div>
+            <div class="context-menu-item" data-action="excluir-elemento" style="display: none;">
+              <span>Excluir Elemento</span>
+            </div>
+            <div class="context-menu-separator"></div>
+            <div class="context-menu-item" data-action="limpar">
+              <span>Limpar Seleção</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </div>
     <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/buttons.js"></script>
   </body>
 </html>

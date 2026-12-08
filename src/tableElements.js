@@ -43,6 +43,15 @@ export class Token {
     const onPointerDown = (event) => {
       event.stopImmediatePropagation(); // para a propagação imediatamente
       event.preventDefault();
+
+      // Clique direito no token: seleciona para ações do menu
+      if (event.button === 2) {
+        if (typeof app.onTokenClicada === "function") {
+          app.onTokenClicada(this);
+        }
+        return; // não inicia arrasto com botão direito
+      }
+
       this.isDragging = true;
       this.elemento.cursor = "grabbing";
 
@@ -117,8 +126,6 @@ export class Parede {
   }
 
   adicionar_pontos(...pontosNovos) {
-    if (pontosNovos.length % 2 !== 0) return;
-
     this.pontos.push(...pontosNovos);
     this.redesenhar();
   }
@@ -134,12 +141,111 @@ export class Parede {
     const target = elemento_pai ?? app.stage;
     target.addChild(this.elemento);
 
-    // Desenha inicialmente se já houver pontos
+    if (this.pontos.length >= 1) {
+      this.redesenhar();
+    }
+
+    // Clique direito na parede: seleciona para ações do menu
+    this.elemento.on("pointerdown", (event) => {
+      if (event.button !== 2) return;
+      event.stopPropagation();
+      event.preventDefault();
+
+      if (typeof app.onParedeClicada === "function") {
+        app.onParedeClicada(this);
+      }
+    });
+
+    return this.elemento;
+  }
+
+  // Fecha o polígono adicionando o primeiro ponto ao final
+  fecharPath() {
+    if (this.pontos.length < 2) return;
+    const primeiro = this.pontos[0];
+    this.pontos.push({ x: primeiro.x, y: primeiro.y });
+    this.redesenhar();
+  }
+
+  // Fecha o polígono adicionando o primeiro ponto ao final
+  fecharPath() {
+    if (this.pontos.length < 2) return;
+    const primeiro = this.pontos[0];
+    this.pontos.push({ x: primeiro.x, y: primeiro.y });
+    this.redesenhar();
+  }
+  
+  redesenhar() {
+    if (!this.elemento) return;
+
+    this.elemento.clear();
+
+    this.elemento.moveTo(this.pontos[0].x, this.pontos[0].y);
+
+    for (let i = 1; i < this.pontos.length; i += 1) {
+      this.elemento.lineTo(this.pontos[i].x, this.pontos[i].y);
+    }
+
+    this.elemento.stroke({ width: this.espessura, color: this.cor, alpha: 1 });
+  }
+
+  // adicionar_ponto(ponto) {
+  //   this.pontos.push(ponto);
+  //   this.redesenhar();
+  // }
+}
+
+export class Sombra {
+  static sombras = []
+  elemento;
+  pontos = [];
+  constructor(cor = 0x333333, alpha = 1, espessura = 0) {
+    this.cor = cor;
+    this.alpha = alpha
+    this.espessura = espessura;
+    Sombra.sombras.push(this)
+  }
+
+  adicionar_pontos(...pontosNovos) {
+    this.pontos.push(...pontosNovos);
+    this.redesenhar();
+  }
+
+  async criar_elemento(elemento_pai = null) {
+    console.log("sombra criada");
+
+    this.elemento = new Graphics();
+    this.elemento.eventMode = "static";
+    this.elemento.cursor = "crosshair";
+    this.elemento.name = `sombra #${Sombra.sombras.indexOf(this)}`;
+    this.elemento.zIndex = 1000; // zIndex alto para ficar sempre em cima
+
+    const target = elemento_pai ?? app.stage;
+    target.addChild(this.elemento);
+
     if (this.pontos.length >= 2) {
       this.redesenhar();
     }
 
+    // Clique direito na sombra: prepara para spawn de nova sombra
+    this.elemento.on("pointerdown", (event) => {
+      if (event.button !== 2) return;
+      event.stopPropagation();
+      event.preventDefault();
+
+      if (typeof app.onSombraClicada === "function") {
+        app.onSombraClicada(this);
+      }
+    });
+
     return this.elemento;
+  }
+
+  // Fecha o polígono (garante que está fechado)
+  fecharPath() {
+    if (this.pontos.length < 2) return;
+    // A sombra já usa closePath no redesenhar, mas garante consistência
+    this.redesenhar();
   }
   
   redesenhar() {
@@ -149,19 +255,21 @@ export class Parede {
 
     if (this.pontos.length < 2) return;
 
-    // Desenha uma linha conectando todos os pontos em sequência (polígono aberto)
-    this.elemento.moveTo(this.pontos[0], this.pontos[1]);
+    // Usa beginFill/endFill para preenchimento sólido (PixiJS v8)
+    this.elemento.beginFill(this.cor, this.alpha);
 
-    for (let i = 2; i < this.pontos.length; i += 2) {
-      this.elemento.lineTo(this.pontos[i], this.pontos[i + 1]);
+    this.elemento.moveTo(this.pontos[0].x, this.pontos[0].y);
+
+    for (let i = 1; i < this.pontos.length; i += 1) {
+      this.elemento.lineTo(this.pontos[i].x, this.pontos[i].y);
     }
+    this.elemento.closePath();
 
-    // Aplica o estilo de linha DEPOIS de definir o caminho (sintaxe PixiJS v8)
-    this.elemento.stroke({ width: this.espessura, color: this.cor, alpha: 1 });
+    this.elemento.endFill();
   }
 
-  adicionar_ponto(x, y) {
-    this.pontos.push(x, y);
-    this.redesenhar();
-  }
+  // adicionar_ponto(ponto) {
+  //   this.pontos.push(ponto);
+  //   this.redesenhar();
+  // }
 }
