@@ -6,7 +6,7 @@
   "scripts": {
     "start": "npm run dev",
     "dev": "vite",
-    "build": "oxlint && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",
     "format": "oxfmt"
