@@ -1,10 +1,11 @@
-import { Application, Assets, Sprite } from "pixi.js";
+import { Application, Assets, Sprite, Point, Polygon } from "pixi.js";
 
 import { installCameraControls } from "./cameraControls.js";
 import { TABLETOP_CONFIG, createTabletop, arredondar_grid } from "./tabletop.js";
-import { Token } from "./tableElements.js";
+import { Token, Parede } from "./tableElements.js";
 
 export const app = new Application();
+globalThis.__PIXI_APP__ = app;
 
 await app.init({
   background: TABLETOP_CONFIG.backgroundColor,
@@ -22,6 +23,8 @@ installCameraControls(app, {
 
 createTabletop(app);
 
+// apartir daqui pra baixo, tudo é inutil
+
 const tokenExemplo = new Token(
   {
     x: arredondar_grid(app.screen.width / 2),
@@ -33,6 +36,37 @@ const tokenExemplo = new Token(
   1
 );
 await tokenExemplo.criar_elemento(app.stage);
+
+// Cria a parede
+const parede = new Parede(0xff0000, 32);
+await parede.criar_elemento(app.stage);
+
+// Listener de clique na tela para adicionar um novo ponto à parede (polígono aberto)
+app.canvas.addEventListener("pointerdown", async (event) => {
+  // Ignora se o clique foi em um token ou se está arrastando um token
+  if (event.target && event.target.isToken) return;
+  if (app.tokenIsDragging) return;
+
+  const rect = app.canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+
+  // Converte coordenadas de tela para coordenadas do mundo (stage),
+  // considerando zoom (scale) e pan (position) da câmera.
+  const scale = app.stage.scale.x || 1;
+  const offsetX = app.stage.position.x || 0;
+  const offsetY = app.stage.position.y || 0;
+
+  const worldX = (x - offsetX) / scale;
+  const worldY = (y - offsetY) / scale;
+
+  // Aplica snap ao grid
+  const snapX = arredondar_grid(worldX);
+  const snapY = arredondar_grid(worldY);
+
+  parede.adicionar_ponto(snapX, snapY);
+  console.log("Ponto adicionado à parede:", snapX, snapY);
+});
 
 // const texture = await Assets.load("assets/bunny.png");
 

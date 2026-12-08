@@ -1,6 +1,6 @@
 import { app } from "./main.js";
 import { arredondar_grid } from "./tabletop.js";
-import { Point, Sprite, Assets } from "pixi.js";
+import { Point, Sprite, Assets, Polygon, Graphics } from "pixi.js";
 
 export class Token {
   elemento;
@@ -24,6 +24,7 @@ export class Token {
     this.texture = await Assets.load(this.imagemPath);
 
     this.elemento = new Sprite(this.texture);
+    this.elemento.name = this.nome
     this.elemento.anchor.set(0.5);
     this.elemento.eventMode = "static"; // habilita eventos de ponteiro
     this.elemento.cursor = "grab";
@@ -35,9 +36,13 @@ export class Token {
     const target = elemento_pai ?? app.stage;
     target.addChild(this.elemento);
 
+    // Marca este elemento como token para o listener de clique no canvas ignorar
+    this.elemento.isToken = true;
+
     // ---------- Drag and Drop ----------
     const onPointerDown = (event) => {
-      event.stopPropagation(); // evita que arrastar o token mova a câmera
+      event.stopImmediatePropagation(); // para a propagação imediatamente
+      event.preventDefault();
       this.isDragging = true;
       this.elemento.cursor = "grabbing";
 
@@ -45,6 +50,9 @@ export class Token {
       if (typeof app.setCameraDragBlock === "function") {
         app.setCameraDragBlock(true);
       }
+
+      // Flag global para impedir criação de parede enquanto arrasta token
+      app.tokenIsDragging = true;
 
       const rect = app.canvas.getBoundingClientRect();
       this._dragStartX = event.clientX - rect.left;
@@ -85,6 +93,9 @@ export class Token {
       if (typeof app.setCameraDragBlock === "function") {
         app.setCameraDragBlock(false);
       }
+
+      // Libera a flag global
+      app.tokenIsDragging = false;
     };
 
     this.elemento.on("pointerdown", onPointerDown);
@@ -92,5 +103,65 @@ export class Token {
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     // -----------------------------------
+  }
+}
+
+export class Parede {
+  static paredes = []
+  elemento;
+  pontos = [];
+  constructor(cor, espessura) {
+    this.cor = cor;
+    this.espessura = espessura;
+    Parede.paredes.push(this)
+  }
+
+  adicionar_pontos(...pontosNovos) {
+    if (pontosNovos.length % 2 !== 0) return;
+
+    this.pontos.push(...pontosNovos);
+    this.redesenhar();
+  }
+
+  async criar_elemento(elemento_pai = null) {
+    console.log("parede criada");
+
+    this.elemento = new Graphics();
+    this.elemento.eventMode = "static";
+    this.elemento.cursor = "crosshair";
+    this.elemento.name = `parede #${Parede.paredes.indexOf(this)}`
+
+    const target = elemento_pai ?? app.stage;
+    target.addChild(this.elemento);
+
+    // Desenha inicialmente se já houver pontos
+    if (this.pontos.length >= 2) {
+      this.redesenhar();
+    }
+
+    return this.elemento;
+  }
+  
+  redesenhar() {
+    if (!this.elemento) return;
+
+    this.elemento.clear();
+
+    if (this.pontos.length < 2) return;
+
+    // Desenha uma linha conectando todos os pontos em sequência (polígono aberto)
+    this.elemento.moveTo(this.pontos[0], this.pontos[1]);
+
+    for (let i = 2; i < this.pontos.length; i += 2) {
+      this.elemento.lineTo(this.pontos[i], this.pontos[i + 1]);
+    }
+
+    // Aplica o estilo de linha DEPOIS de definir o caminho (sintaxe PixiJS v8)
+    this.elemento.stroke({ width: this.espessura, color: this.cor, alpha: 1 });
+  }
+
+  adicionar_ponto(x, y) {
+    this.pontos.push(x, y);
+    this.redesenhar();
   }
 }
