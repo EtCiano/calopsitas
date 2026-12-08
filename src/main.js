@@ -1,9 +1,9 @@
-import { Application } from "pixi.js";
+import { Application, Assets, Sprite } from "pixi.js";
 
 import { installCameraControls } from "./cameraControls.js";
 import { TABLETOP_CONFIG, USER_CONFIG, createTabletop, arredondar_grid } from "./tabletop.js";
 import { Token, Parede, Sombra } from "./tableElements.js";
-import { SPAWN_CONFIG, atualizarEstadosBotoes } from "./buttons.js";
+import { atualizarEstadosBotoes } from "./buttons.js";
 
 export const app = new Application();
 globalThis.__PIXI_APP__ = app;
@@ -33,7 +33,6 @@ globalThis.__PIXI_APP__ = app;
   [ ] fazer a conexão entre os players (web socket)
   */
 
-  // Configuração de modos de interação
   // Instâncias globais
   let paredeInstancia = null;
   let sombraInstancia = null;
@@ -44,7 +43,7 @@ globalThis.__PIXI_APP__ = app;
   let contextMenuWorldY = 0;
 
   // Objeto selecionado via clique direito em existente
-  let objetoSelecionado = null; // { tipo: 'parede'|'sombra'|'token', instancia: Parede|Sombra|Token }
+  let objetoSelecionado = null;
 
   // Flag: quando true, o próximo clique esquerdo no modo parede cria uma NOVA instância
   let novoSpawnParede = false;
@@ -82,13 +81,12 @@ globalThis.__PIXI_APP__ = app;
 
   // Mostra o menu de contexto no clique direito
   app.canvas.addEventListener("contextmenu", (event) => {
-    event.preventDefault(); // impede o menu nativo do navegador
+    event.preventDefault();
 
     const rect = app.canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
 
-    // Converte coordenadas de tela para coordenadas do mundo (stage)
     const scale = app.stage.scale.x || 1;
     const offsetX = app.stage.position.x || 0;
     const offsetY = app.stage.position.y || 0;
@@ -96,11 +94,9 @@ globalThis.__PIXI_APP__ = app;
     contextMenuWorldX = (x - offsetX) / scale;
     contextMenuWorldY = (y - offsetY) / scale;
 
-    // Posiciona o menu na tela (coordenadas de tela, não do mundo)
     contextMenu.style.left = `${event.clientX}px`;
     contextMenu.style.top = `${event.clientY}px`;
 
-    // Mostra/esconde itens específicos baseado se há objeto selecionado
     const temObjeto = !!objetoSelecionado;
     const ehParede = objetoSelecionado && objetoSelecionado.tipo === "parede";
     const ehSombra = objetoSelecionado && objetoSelecionado.tipo === "sombra";
@@ -137,9 +133,9 @@ globalThis.__PIXI_APP__ = app;
         case "spawn-token": {
           const novoToken = new Token(
             { x: snapX, y: snapY },
-            `${SPAWN_CONFIG.token.nome} #${Date.now()}`,
-            SPAWN_CONFIG.token.escala,
-            SPAWN_CONFIG.token.imagem,
+            `token #${Date.now()}`,
+            { x: 0.3, y: 0.3 },
+            "https://cdn.pfps.gg/pfps/8601-solaire-pfp.png",
             1
           );
           await novoToken.criar_elemento(app.stage);
@@ -153,7 +149,6 @@ globalThis.__PIXI_APP__ = app;
             paredeInstancia = novaParede;
           }
           paredeInstancia.adicionar_pontos({ x: snapX, y: snapY });
-          console.log("Ponto adicionado à parede:", snapX, snapY);
           break;
         }
         case "spawn-sombra": {
@@ -163,7 +158,6 @@ globalThis.__PIXI_APP__ = app;
             sombraInstancia = novaSombra;
           }
           sombraInstancia.adicionar_pontos({ x: snapX, y: snapY });
-          console.log("Ponto adicionado à sombra:", snapX, snapY);
           break;
         }
         case "nova-parede": {
@@ -175,7 +169,6 @@ globalThis.__PIXI_APP__ = app;
           USER_CONFIG.modoToken = false;
           USER_CONFIG.modoSelecao = false;
           atualizarEstadosBotoes();
-          console.log("Próximo clique criará uma nova parede.");
           break;
         }
         case "nova-sombra": {
@@ -187,19 +180,13 @@ globalThis.__PIXI_APP__ = app;
           USER_CONFIG.modoToken = false;
           USER_CONFIG.modoSelecao = false;
           atualizarEstadosBotoes();
-          console.log("Próximo clique criará uma nova sombra.");
           break;
         }
         case "fechar-path": {
-          if (!USER_CONFIG.modoParede) {
-            console.log("Fechar Polígono só funciona no modo Parede.");
-            break;
-          }
+          if (!USER_CONFIG.modoParede) break;
           if (objetoSelecionado && objetoSelecionado.tipo === "parede") {
             objetoSelecionado.instancia.fecharPath();
-            console.log("Polígono da parede fechado.");
             objetoSelecionado = null;
-            // Após fechar, prepara para nova parede no próximo clique
             novoSpawnParede = true;
           }
           break;
@@ -219,7 +206,6 @@ globalThis.__PIXI_APP__ = app;
             objetoSelecionado = null;
             novoSpawnParede = false;
             novoSpawnSombra = false;
-            console.log("Elemento excluído");
           }
           break;
         }
@@ -227,11 +213,8 @@ globalThis.__PIXI_APP__ = app;
           objetoSelecionado = null;
           novoSpawnParede = false;
           novoSpawnSombra = false;
-          console.log("Seleção limpa");
           break;
         }
-        default:
-          console.log("Ação desconhecida:", action);
       }
     });
   }
@@ -239,22 +222,18 @@ globalThis.__PIXI_APP__ = app;
   // Callbacks para quando clica direito em uma parede ou sombra existente
   app.onParedeClicada = (parede) => {
     objetoSelecionado = { tipo: "parede", instancia: parede };
-    console.log("Parede selecionada. Use o menu para criar nova, fechar ou excluir.");
   };
 
   app.onSombraClicada = (sombra) => {
     objetoSelecionado = { tipo: "sombra", instancia: sombra };
-    console.log("Sombra selecionada. Use o menu para criar nova ou excluir.");
   };
 
   app.onTokenClicada = (token) => {
     objetoSelecionado = { tipo: "token", instancia: token };
-    console.log("Token selecionado. Use o menu para excluir.");
   };
 
-  // Listener de clique esquerdo na tela (coloca conforme o modo ativo)
+  // Listener de clique esquerdo na tela
   app.canvas.addEventListener("pointerdown", async (event) => {
-    // Ignora se o clique foi em um token ou se está arrastando um token
     if (event.target && event.target.isToken) return;
     if (app.tokenIsDragging) return;
 
@@ -262,8 +241,6 @@ globalThis.__PIXI_APP__ = app;
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
 
-    // Converte coordenadas de tela para coordenadas do mundo (stage),
-    // considerando zoom (scale) e pan (position) da câmera.
     const scale = app.stage.scale.x || 1;
     const offsetX = app.stage.position.x || 0;
     const offsetY = app.stage.position.y || 0;
@@ -271,14 +248,11 @@ globalThis.__PIXI_APP__ = app;
     const worldX = (x - offsetX) / scale;
     const worldY = (y - offsetY) / scale;
 
-    // Aplica snap ao grid
     const snapX = arredondar_grid(worldX);
     const snapY = arredondar_grid(worldY);
 
-    // Botão esquerdo (0) = coloca conforme o modo ativo
     if (event.button === 0) {
       if (USER_CONFIG.modoParede) {
-        // Se pediu para criar nova parede, cria a instância primeiro
         if (novoSpawnParede || !paredeInstancia) {
           const novaParede = new Parede(0xff0000, 32);
           await novaParede.criar_elemento(app.stage);
@@ -287,12 +261,8 @@ globalThis.__PIXI_APP__ = app;
         }
         if (paredeInstancia) {
           paredeInstancia.adicionar_pontos({ x: snapX, y: snapY });
-          console.log("Ponto adicionado à parede:", snapX, snapY);
-        } else {
-          console.error("Nenhuma instância de parede disponível.");
         }
       } else if (USER_CONFIG.modoSombra) {
-        // Se pediu para criar nova sombra, cria a instância primeiro
         if (novoSpawnSombra || !sombraInstancia) {
           const novaSombra = new Sombra(0x333333, 0.6);
           await novaSombra.criar_elemento(app.stage);
@@ -301,9 +271,6 @@ globalThis.__PIXI_APP__ = app;
         }
         if (sombraInstancia) {
           sombraInstancia.adicionar_pontos({ x: snapX, y: snapY });
-          console.log("Ponto adicionado à sombra:", snapX, snapY);
-        } else {
-          console.error("Nenhuma instância de sombra disponível.");
         }
       } else if (USER_CONFIG.modoToken) {
         const novoToken = new Token(
@@ -314,11 +281,7 @@ globalThis.__PIXI_APP__ = app;
           1
         );
         await novoToken.criar_elemento(app.stage);
-        console.log("Token criado em:", snapX, snapY);
       }
     }
-
-    // Botão direito (2) = não faz nada por aqui (usa o menu de contexto)
-    // Botão do meio (1) = mexe a câmera (tratado pelo cameraControls)
   });
 })();

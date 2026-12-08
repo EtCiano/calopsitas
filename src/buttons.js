@@ -5,9 +5,6 @@ const parede_button = document.getElementById("parede-button");
 const sombra_button = document.getElementById("sombra-button");
 const token_button = document.getElementById("token-button");
 
-const toolbar_dir = document.getElementById("ui-toolbar-dir");
-
-// Configurações de spawn para o menu de contexto
 export const SPAWN_CONFIG = {
   token: {
     imagem: "https://cdn.pfps.gg/pfps/8601-solaire-pfp.png",
@@ -25,7 +22,6 @@ export const SPAWN_CONFIG = {
   },
 };
 
-// Estado ativo dos botões de modo
 let modoAtivo = "selecao";
 
 selecao_button.addEventListener("click", (e) => {

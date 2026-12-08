@@ -1,6 +1,6 @@
 import { app } from "./main.js";
 import { arredondar_grid } from "./tabletop.js";
-import { Point, Sprite, Assets, Polygon, Graphics } from "pixi.js";
+import { Sprite, Assets, Graphics } from "pixi.js";
 
 export class Token {
   elemento;
@@ -9,26 +9,21 @@ export class Token {
     this.pos = pos;
     this.nome = nome;
     this.scale = scale;
-    this.imagemPath = imagem; // guarda o caminho, não a promise
-    this.texture = null; // será preenchido após carregar
+    this.imagemPath = imagem;
+    this.texture = null;
     this.isDragging = false;
-    this.zIndex = zIndex; // ordem de renderização na árvore do PixiJS
-
-    console.log("classe criada", this);
+    this.zIndex = zIndex;
   }
 
   async criar_elemento(elemento_pai = null) {
-    console.log("elemento criado");
-
-    // Carrega a textura de verdade (aguarda a promise)
     this.texture = await Assets.load(this.imagemPath);
 
     this.elemento = new Sprite(this.texture);
-    this.elemento.name = this.nome
+    this.elemento.name = this.nome;
     this.elemento.anchor.set(0.5);
-    this.elemento.eventMode = "static"; // habilita eventos de ponteiro
+    this.elemento.eventMode = "static";
     this.elemento.cursor = "grab";
-    this.elemento.zIndex = this.zIndex; // define zIndex para ordenação no stage
+    this.elemento.zIndex = this.zIndex;
 
     this.elemento.position.set(this.pos.x, this.pos.y);
     this.elemento.scale.set(this.scale.x, this.scale.y);
@@ -36,31 +31,26 @@ export class Token {
     const target = elemento_pai ?? app.stage;
     target.addChild(this.elemento);
 
-    // Marca este elemento como token para o listener de clique no canvas ignorar
     this.elemento.isToken = true;
 
-    // ---------- Drag and Drop ----------
     const onPointerDown = (event) => {
-      event.stopImmediatePropagation(); // para a propagação imediatamente
+      event.stopImmediatePropagation();
       event.preventDefault();
 
-      // Clique direito no token: seleciona para ações do menu
       if (event.button === 2) {
         if (typeof app.onTokenClicada === "function") {
           app.onTokenClicada(this);
         }
-        return; // não inicia arrasto com botão direito
+        return;
       }
 
       this.isDragging = true;
       this.elemento.cursor = "grabbing";
 
-      // Bloqueia o arrasto da câmera enquanto o token está sendo arrastado
       if (typeof app.setCameraDragBlock === "function") {
         app.setCameraDragBlock(true);
       }
 
-      // Flag global para impedir criação de parede enquanto arrasta token
       app.tokenIsDragging = true;
 
       const rect = app.canvas.getBoundingClientRect();
@@ -77,8 +67,6 @@ export class Token {
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
 
-      // Converte coordenadas de tela para coordenadas do mundo (stage),
-      // considerando zoom (scale) e pan (position) da câmera.
       const scale = app.stage.scale.x || 1;
       const offsetX = app.stage.position.x || 0;
       const offsetY = app.stage.position.y || 0;
@@ -86,7 +74,6 @@ export class Token {
       let worldX = this._startPosX + (x - this._dragStartX) / scale;
       let worldY = this._startPosY + (y - this._dragStartY) / scale;
 
-      // Aplica snap ao grid nas coordenadas finais do mundo
       worldX = arredondar_grid(worldX);
       worldY = arredondar_grid(worldY);
 
@@ -98,12 +85,10 @@ export class Token {
       this.isDragging = false;
       this.elemento.cursor = "grab";
 
-      // Desbloqueia o arrasto da câmera
       if (typeof app.setCameraDragBlock === "function") {
         app.setCameraDragBlock(false);
       }
 
-      // Libera a flag global
       app.tokenIsDragging = false;
     };
 
@@ -111,18 +96,15 @@ export class Token {
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
-    // -----------------------------------
   }
 }
 
 export class Parede {
-  static paredes = []
   elemento;
   pontos = [];
   constructor(cor, espessura) {
     this.cor = cor;
     this.espessura = espessura;
-    Parede.paredes.push(this)
   }
 
   adicionar_pontos(...pontosNovos) {
@@ -131,12 +113,10 @@ export class Parede {
   }
 
   async criar_elemento(elemento_pai = null) {
-    console.log("parede criada");
-
     this.elemento = new Graphics();
     this.elemento.eventMode = "static";
     this.elemento.cursor = "crosshair";
-    this.elemento.name = `parede #${Parede.paredes.indexOf(this)}`
+    this.elemento.name = `parede`;
 
     const target = elemento_pai ?? app.stage;
     target.addChild(this.elemento);
@@ -145,7 +125,6 @@ export class Parede {
       this.redesenhar();
     }
 
-    // Clique direito na parede: seleciona para ações do menu
     this.elemento.on("pointerdown", (event) => {
       if (event.button !== 2) return;
       event.stopPropagation();
@@ -159,7 +138,6 @@ export class Parede {
     return this.elemento;
   }
 
-  // Fecha o polígono adicionando o primeiro ponto ao final
   fecharPath() {
     if (this.pontos.length < 2) return;
     const primeiro = this.pontos[0];
@@ -167,14 +145,6 @@ export class Parede {
     this.redesenhar();
   }
 
-  // Fecha o polígono adicionando o primeiro ponto ao final
-  fecharPath() {
-    if (this.pontos.length < 2) return;
-    const primeiro = this.pontos[0];
-    this.pontos.push({ x: primeiro.x, y: primeiro.y });
-    this.redesenhar();
-  }
-  
   redesenhar() {
     if (!this.elemento) return;
 
@@ -188,22 +158,15 @@ export class Parede {
 
     this.elemento.stroke({ width: this.espessura, color: this.cor, alpha: 1 });
   }
-
-  // adicionar_ponto(ponto) {
-  //   this.pontos.push(ponto);
-  //   this.redesenhar();
-  // }
 }
 
 export class Sombra {
-  static sombras = []
   elemento;
   pontos = [];
   constructor(cor = 0x333333, alpha = 1, espessura = 0) {
     this.cor = cor;
-    this.alpha = alpha
+    this.alpha = alpha;
     this.espessura = espessura;
-    Sombra.sombras.push(this)
   }
 
   adicionar_pontos(...pontosNovos) {
@@ -212,13 +175,11 @@ export class Sombra {
   }
 
   async criar_elemento(elemento_pai = null) {
-    console.log("sombra criada");
-
     this.elemento = new Graphics();
     this.elemento.eventMode = "static";
     this.elemento.cursor = "crosshair";
-    this.elemento.name = `sombra #${Sombra.sombras.indexOf(this)}`;
-    this.elemento.zIndex = 1000; // zIndex alto para ficar sempre em cima
+    this.elemento.name = `sombra`;
+    this.elemento.zIndex = 1000;
 
     const target = elemento_pai ?? app.stage;
     target.addChild(this.elemento);
@@ -227,7 +188,6 @@ export class Sombra {
       this.redesenhar();
     }
 
-    // Clique direito na sombra: prepara para spawn de nova sombra
     this.elemento.on("pointerdown", (event) => {
       if (event.button !== 2) return;
       event.stopPropagation();
@@ -241,13 +201,11 @@ export class Sombra {
     return this.elemento;
   }
 
-  // Fecha o polígono (garante que está fechado)
   fecharPath() {
     if (this.pontos.length < 2) return;
-    // A sombra já usa closePath no redesenhar, mas garante consistência
     this.redesenhar();
   }
-  
+
   redesenhar() {
     if (!this.elemento) return;
 
@@ -255,7 +213,6 @@ export class Sombra {
 
     if (this.pontos.length < 2) return;
 
-    // Usa beginFill/endFill para preenchimento sólido (PixiJS v8)
     this.elemento.beginFill(this.cor, this.alpha);
 
     this.elemento.moveTo(this.pontos[0].x, this.pontos[0].y);
@@ -267,9 +224,4 @@ export class Sombra {
 
     this.elemento.endFill();
   }
-
-  // adicionar_ponto(ponto) {
-  //   this.pontos.push(ponto);
-  //   this.redesenhar();
-  // }
 }
