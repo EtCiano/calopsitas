@@ -71,8 +71,8 @@ export class Token {
       const offsetX = app.stage.position.x || 0;
       const offsetY = app.stage.position.y || 0;
 
-      let worldX = this._startPosX + (x - this._dragStartX) / scale;
-      let worldY = this._startPosY + (y - this._dragStartY) / scale;
+      let worldX = this._startPosX + (x - this._dragStartX - offsetX) / scale;
+      let worldY = this._startPosY + (y - this._dragStartY - offsetY) / scale;
 
       worldX = arredondar_grid(worldX);
       worldY = arredondar_grid(worldY);

@@ -1,4 +1,4 @@
-import { Application, Assets, Sprite } from "pixi.js";
+import { Application } from "pixi.js";
 
 import { installCameraControls } from "./cameraControls.js";
 import { TABLETOP_CONFIG, USER_CONFIG, createTabletop, arredondar_grid } from "./tabletop.js";
@@ -100,7 +100,6 @@ globalThis.__PIXI_APP__ = app;
     const temObjeto = !!objetoSelecionado;
     const ehParede = objetoSelecionado && objetoSelecionado.tipo === "parede";
     const ehSombra = objetoSelecionado && objetoSelecionado.tipo === "sombra";
-    const ehToken = objetoSelecionado && objetoSelecionado.tipo === "token";
 
     itemNovaParede.style.display = temObjeto && ehParede ? "block" : "none";
     itemNovaSombra.style.display = temObjeto && ehSombra ? "block" : "none";

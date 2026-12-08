@@ -24,7 +24,7 @@ export const SPAWN_CONFIG = {
 
 let modoAtivo = "selecao";
 
-selecao_button.addEventListener("click", (e) => {
+selecao_button.addEventListener("click", () => {
   USER_CONFIG.modoSelecao = true;
   USER_CONFIG.modoParede = false;
   USER_CONFIG.modoSombra = false;
@@ -33,7 +33,7 @@ selecao_button.addEventListener("click", (e) => {
   atualizarEstadosBotoes();
 });
 
-parede_button.addEventListener("click", (e) => {
+parede_button.addEventListener("click", () => {
   USER_CONFIG.modoSelecao = false;
   USER_CONFIG.modoParede = true;
   USER_CONFIG.modoSombra = false;
@@ -42,7 +42,7 @@ parede_button.addEventListener("click", (e) => {
   atualizarEstadosBotoes();
 });
 
-sombra_button.addEventListener("click", (e) => {
+sombra_button.addEventListener("click", () => {
   USER_CONFIG.modoSelecao = false;
   USER_CONFIG.modoParede = false;
   USER_CONFIG.modoSombra = true;
@@ -51,7 +51,7 @@ sombra_button.addEventListener("click", (e) => {
   atualizarEstadosBotoes();
 });
 
-token_button.addEventListener("click", (e) => {
+token_button.addEventListener("click", () => {
   USER_CONFIG.modoSelecao = false;
   USER_CONFIG.modoParede = false;
   USER_CONFIG.modoSombra = false;
