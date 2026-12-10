@@ -9,8 +9,8 @@ export class Token {
     this.pos = pos;
     this.nome = nome;
     this.scale = scale;
-    this.imagemPath = imagem;
-    this.texture = null;
+    this.imagemPath = imagem; // guarda o caminho, não a promise
+    this.texture = null; // será preenchido após carregar
     this.isDragging = false;
     this.zIndex = zIndex;
   }
@@ -21,7 +21,7 @@ export class Token {
     this.elemento = new Sprite(this.texture);
     this.elemento.name = this.nome;
     this.elemento.anchor.set(0.5);
-    this.elemento.eventMode = "static";
+    this.elemento.eventMode = "static"; // habilita eventos de ponteiro
     this.elemento.cursor = "grab";
     this.elemento.zIndex = this.zIndex;
 
@@ -37,13 +37,18 @@ export class Token {
       event.stopImmediatePropagation();
       event.preventDefault();
 
+      // Avisa que um elemento foi clicado (para o canvas não processar esse clique)
+      app._elementoClicadoAgora = true;
+
+      // Clique direito no token: seleciona para ações do menu
       if (event.button === 2) {
         if (typeof app.onTokenClicada === "function") {
           app.onTokenClicada(this);
         }
-        return;
+        return; // não inicia arrasto com botão direito
       }
 
+      // Clique esquerdo: pode ser clique simples (selecionar) ou arrasto (mover)
       this.isDragging = true;
       this.elemento.cursor = "grabbing";
 
@@ -60,27 +65,41 @@ export class Token {
       this._startPosY = this.elemento.y;
     };
 
-    const onPointerMove = (event) => {
+    this.elemento.on("pointerdown", onPointerDown);
+
+    // Listeners globais para arrasto do token (adicionados uma única vez)
+    window.addEventListener("pointermove", (moveEvent) => {
       if (!this.isDragging) return;
 
       const rect = app.canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
+      const x = moveEvent.clientX - rect.left;
+      const y = moveEvent.clientY - rect.top;
 
-      const scale = app.stage.scale.x || 1;
-      const offsetX = app.stage.position.x || 0;
-      const offsetY = app.stage.position.y || 0;
+      const dx = Math.abs(x - this._dragStartX);
+      const dy = Math.abs(y - this._dragStartY);
 
-      let worldX = this._startPosX + (x - this._dragStartX - offsetX) / scale;
-      let worldY = this._startPosY + (y - this._dragStartY - offsetY) / scale;
+      // Se moveu mais que 3 pixels, é arrasto real
+      if (dx > 3 || dy > 3) {
+        this._justClicked = false;
 
-      worldX = arredondar_grid(worldX);
-      worldY = arredondar_grid(worldY);
+        const scale = app.stage.scale.x || 1;
 
-      this.elemento.position.set(worldX, worldY);
-    };
+        // Deslocamento de tela dividido pelo scale = deslocamento no mundo.
+        // O pan da câmera (stage.position) não entra aqui porque estamos
+        // calculando um delta entre duas posições de tela, não uma posição absoluta.
+        let worldX = this._startPosX + (x - this._dragStartX) / scale;
+        let worldY = this._startPosY + (y - this._dragStartY) / scale;
 
-    const onPointerUp = () => {
+        worldX = arredondar_grid(worldX);
+        worldY = arredondar_grid(worldY);
+
+        this.elemento.position.set(worldX, worldY);
+      } else {
+        this._justClicked = true;
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
       if (!this.isDragging) return;
       this.isDragging = false;
       this.elemento.cursor = "grab";
@@ -90,12 +109,51 @@ export class Token {
       }
 
       app.tokenIsDragging = false;
-    };
 
-    this.elemento.on("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
+      // Sempre seleciona o token ao terminar (clique simples ou arrasto)
+      if (typeof app.onTokenClicada === "function") {
+        app.onTokenClicada(this);
+      }
+
+      this._justClicked = false;
+    });
+
+    window.addEventListener("pointercancel", () => {
+      if (!this.isDragging) return;
+      this.isDragging = false;
+      this.elemento.cursor = "grab";
+
+      if (typeof app.setCameraDragBlock === "function") {
+        app.setCameraDragBlock(false);
+      }
+
+      app.tokenIsDragging = false;
+      this._justClicked = false;
+    });
+  }
+
+  // Atualiza propriedades do token dinamicamente
+  atualizar(props) {
+    if (props.cor !== undefined) {
+      this.elemento.tint = props.cor;
+    }
+    if (props.escala !== undefined) {
+      this.elemento.scale.set(props.escala.x, props.escala.y);
+    }
+    if (props.zIndex !== undefined) {
+      this.elemento.zIndex = props.zIndex;
+    }
+    if (props.nome !== undefined) {
+      this.nome = props.nome;
+      this.elemento.name = props.nome;
+    }
+  }
+
+  // Atualiza a imagem do token
+  async atualizarImagem(caminhoImagem) {
+    this.imagemPath = caminhoImagem;
+    this.texture = await Assets.load(caminhoImagem);
+    this.elemento.texture = this.texture;
   }
 }
 
@@ -125,11 +183,22 @@ export class Parede {
       this.redesenhar();
     }
 
+    // Clique esquerdo na parede: seleciona para edição
     this.elemento.on("pointerdown", (event) => {
-      if (event.button !== 2) return;
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       event.preventDefault();
 
+      // Avisa que um elemento foi clicado (para o canvas não processar esse clique)
+      app._elementoClicadoAgora = true;
+
+      if (event.button === 2) {
+        if (typeof app.onParedeClicada === "function") {
+          app.onParedeClicada(this);
+        }
+        return;
+      }
+
+      // Clique esquerdo: seleciona
       if (typeof app.onParedeClicada === "function") {
         app.onParedeClicada(this);
       }
@@ -138,6 +207,18 @@ export class Parede {
     return this.elemento;
   }
 
+  // Atualiza propriedades da parede dinamicamente
+  atualizar(props) {
+    if (props.cor !== undefined) {
+      this.cor = props.cor;
+    }
+    if (props.espessura !== undefined) {
+      this.espessura = props.espessura;
+    }
+    this.redesenhar();
+  }
+
+  // Fecha o polígono adicionando o primeiro ponto ao final
   fecharPath() {
     if (this.pontos.length < 2) return;
     const primeiro = this.pontos[0];
@@ -188,11 +269,22 @@ export class Sombra {
       this.redesenhar();
     }
 
+    // Clique esquerdo na sombra: seleciona para edição
     this.elemento.on("pointerdown", (event) => {
-      if (event.button !== 2) return;
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       event.preventDefault();
 
+      // Avisa que um elemento foi clicado (para o canvas não processar esse clique)
+      app._elementoClicadoAgora = true;
+
+      if (event.button === 2) {
+        if (typeof app.onSombraClicada === "function") {
+          app.onSombraClicada(this);
+        }
+        return;
+      }
+
+      // Clique esquerdo: seleciona
       if (typeof app.onSombraClicada === "function") {
         app.onSombraClicada(this);
       }
@@ -201,6 +293,21 @@ export class Sombra {
     return this.elemento;
   }
 
+  // Atualiza propriedades da sombra dinamicamente
+  atualizar(props) {
+    if (props.cor !== undefined) {
+      this.cor = props.cor;
+    }
+    if (props.alpha !== undefined) {
+      this.alpha = props.alpha;
+    }
+    if (props.espessura !== undefined) {
+      this.espessura = props.espessura;
+    }
+    this.redesenhar();
+  }
+
+  // Fecha o polígono (garante que está fechado)
   fecharPath() {
     if (this.pontos.length < 2) return;
     this.redesenhar();
@@ -213,6 +320,7 @@ export class Sombra {
 
     if (this.pontos.length < 2) return;
 
+    // Usa beginFill/endFill para preenchimento sólido (PixiJS v8)
     this.elemento.beginFill(this.cor, this.alpha);
 
     this.elemento.moveTo(this.pontos[0].x, this.pontos[0].y);

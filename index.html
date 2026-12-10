@@ -52,7 +52,66 @@
             </div>
             
             <div id="ui-toolbar-dir" class="ui-toolbar-sub ui-panel">
+              <div class="div-toolbar parede-toolbar"> <!-- cor -->
+                <label for="cor-parede" class="label-toolbar">cor</label>
+                <input id="cor-parede" type="color" class="input-toolbar parede-toolbar toolbar-color" value="#ff0000"> 
+              </div>
+
+              <div class="div-toolbar parede-toolbar"> <!-- espessura -->
+                <label for="espessura" class="label-toolbar">espessura</label>
+                <input id="espessura-parede" type="number" class="input-toolbar parede-toolbar" placeholder="Ex.: 32">
+              </div>
+
+              <div class="div-toolbar sombra-toolbar"> <!-- cor -->
+                <label for="cor-sombra" class="label-toolbar">cor</label>
+                <input id="cor-sombra" type="color" class="input-toolbar sombra-toolbar toolbar-color" value="#333333">
+              </div>
+
+              <div class="div-toolbar sombra-toolbar"> <!-- alpha -->
+                <label for="alpha-sombra" class="label-toolbar">Alpha</label>
+                <input id="alpha-sombra" type="number" class="input-toolbar sombra-toolbar" placeholder="Ex.: 1">
+              </div>
+
+              <div class="div-toolbar sombra-toolbar"> <!-- espessura -->
+                <label for="espessura-sombra" class="label-toolbar">espessura</label>
+                <input id="espessura-sombra" type="number" class="input-toolbar sombra-toolbar" placeholder="Ex.: 0">
+              </div>
+
+              <div class="div-toolbar token-toolbar">
+                <label for="nome-token" class="label-toolbar">nome</label>
+                <input id="nome-token" type="text" class="input-toolbar token-toolbar" placeholder="Ex.: Solaire"> <!-- nome -->
+              </div>
+
+              <div class="div-toolbar-dual token-toolbar">
+                <div class="div-toolbar token-toolbar"> <!-- posX -->
+                  <label for="posx-token" class="label-toolbar label-toolbar-dual">X</label>
+                  <input id="posx-token" type="number" class="input-toolbar token-toolbar input-toolbar-dual" placeholder="Ex.: 10">
+                </div>
+                <div class="div-toolbar token-toolbar"> <!-- posY -->
+                  <label for="posy-token" class="label-toolbar label-toolbar-dual">Y</label>
+                  <input id="posy-token" type="number" class="input-toolbar token-toolbar input-toolbar-dual" placeholder="Ex.: 10">
+                </div>
+              </div>
+
+              <div class="div-toolbar-dual token-toolbar">
+                <div class="div-toolbar token-toolbar"> <!-- posX -->
+                  <label for="scalex-token" class="label-toolbar" style="width: 80px;">Scale X</label>
+                  <input id="scalex-token" type="number" class="input-toolbar token-toolbar input-toolbar-dual" placeholder="Ex.: 1">
+                </div>
+                <div class="div-toolbar token-toolbar"> <!-- posY -->
+                  <label for="scaley-token" class="label-toolbar label-toolbar-dual" style="width: 80px;">Scale Y</label>
+                  <input id="scaley-token" type="number" class="input-toolbar token-toolbar input-toolbar-dual" placeholder="Ex.: 1">
+                </div>
+              </div>
               
+              <div class="div-toolbar token-toolbar">
+                <label for="zindex-token" class="label-toolbar" style="width: 90px;">Z-index</label>
+                <input id="zindex-token" type="number" class="input-toolbar token-toolbar" placeholder="Ex.: 1"> <!-- zIndex -->
+              </div>
+              <div class="div-toolbar token-toolbar">
+                <label for="imagem-token" class="label-toolbar">imagem</label>
+                <input id="imagem-token" type="file" accept="image/*" class="input-toolbar token-toolbar toolbar-image"> <!-- imagem -->
+              </div>
             </div>
           </div>
 
@@ -91,6 +150,6 @@
       </div>
     </div>
     <script type="module" src="/src/main.js"></script>
-    <script type="module" src="/src/buttons.js"></script>
+    <script type="module" src="/src/ui.js"></script>
   </body>
 </html>

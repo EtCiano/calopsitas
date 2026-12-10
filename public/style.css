@@ -4,6 +4,11 @@
   --cor-button-hover: #4444aa;
 }
 
+* {
+  font-family: "Asimovian", sans-serif;
+  color: white;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -89,13 +94,14 @@ canvas {
   flex: 1;
 }
 
-/* #ui-toolbar-esq {
-  flex: 0.65;
+#ui-toolbar-esq {
+  /* flex: 0.65; */
 }
 
 #ui-toolbar-dir {
-  flex: 0.35;
-} */
+  /* flex: 0.35; */
+  overflow: scroll;
+}
 
 .toolbar-button {
   transition: all 0.3s;
@@ -124,6 +130,13 @@ canvas {
 /* Ajusta o tamanho do ícone para combinar com o texto */
 .toolbar-button .material-symbols-outlined {
   font-size: 40px;
+}
+
+/* Esconde todos os inputs de configuração por padrão */
+.div-toolbar.parede-toolbar,
+.div-toolbar.sombra-toolbar,
+.div-toolbar.token-toolbar {
+  display: none;
 }
 
 /* Menu de contexto customizado */
@@ -158,4 +171,52 @@ canvas {
   height: 1px;
   background: rgba(255, 255, 255, 0.1);
   margin: 6px 0;
+}
+
+.input-toolbar {
+  border: var(--cor-button) 1px solid;
+  background-color: #00000000;
+  font-size: 24px;
+  width: 200px;
+  padding: 10px;
+}
+
+input[type="number"].input-toolbar {
+  width: 100px;
+}
+
+.toolbar-color {
+  height: 100%;
+  min-width: 80px;
+}
+
+.toolbar-image {
+
+}
+
+.label-toolbar {
+  font-size: 22px;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.div-toolbar {
+  border: var(--cor-button) 1px solid;
+  /* height: 100%; */
+  display: flex;
+}
+
+.div-toolbar-dual {
+  /* border: var(--cor-button) 1px solid; */
+  display: flex;
+  gap: 10px;
+  /* flex-direction: column; */
+}
+
+.input-toolbar-dual {
+  width: 80px;
+}
+
+.label-toolbar-dual {
+  width: 15px;
 }
